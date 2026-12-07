@@ -1,0 +1,69 @@
+{% extends "base_admin.html" %}
+{% block title %}Dashboard Admin | OFA{% endblock %}
+{% block dash_content %}
+<div class="stack-md">
+  <div>
+    <h1 style="margin: 0 0 4px;">Dashboard Admin</h1>
+    <p class="muted" style="margin: 0;">Antrean verifikasi worker, persetujuan paket, pesanan, dan pembayaran.</p>
+  </div>
+
+  <div class="stat-grid">
+    <div class="stat-card">
+      <div class="stat-value">{{ worker_menunggu }}</div>
+      <div class="stat-label">Worker Menunggu Verifikasi</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value">{{ paket_menunggu }}</div>
+      <div class="stat-label">Paket Menunggu Persetujuan</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value">{{ bayar_menunggu }}</div>
+      <div class="stat-label">Pembayaran Perlu Dicek</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value">{{ order_aktif }}</div>
+      <div class="stat-label">Pesanan Aktif</div>
+    </div>
+  </div>
+
+  <div>
+    <div class="justify-between" style="margin-bottom: 12px;">
+      <h2 style="margin: 0; font-size: 1.2rem;">Pembayaran Terbaru</h2>
+      <a href="{{ url_for('admin.pembayaran_list') }}" class="btn btn-secondary btn-sm">Lihat Semua</a>
+    </div>
+
+    {% if pembayaran_terbaru %}
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Kode Order</th>
+              <th>Jenis</th>
+              <th>Nominal</th>
+              <th>Status</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in pembayaran_terbaru %}
+              <tr>
+                <td><strong>{{ p.order.kode }}</strong></td>
+                <td>{{ p.jenis|upper }} ({{ p.metode|upper }})</td>
+                <td class="price-num">{{ p.jumlah|rupiah }}</td>
+                <td><span class="badge badge-neutral">{{ p.status_verifikasi }}</span></td>
+                <td><a href="{{ url_for('admin.pembayaran_list') }}" class="btn btn-primary btn-sm">Tinjau</a></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <p><strong>Belum ada pembayaran masuk.</strong></p>
+        <p class="muted">Bukti pembayaran DP atau pelunasan dari pembeli akan tampil di sini.</p>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+

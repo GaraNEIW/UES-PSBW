@@ -1,0 +1,54 @@
+{% extends "base_admin.html" %}
+{% block title %}Profil Worker | OFA{% endblock %}
+{% block dash_content %}
+<div class="stack-md" style="max-width: 720px;">
+  <div>
+    <h1 style="margin: 0 0 4px;">Profil & Sertifikat Worker</h1>
+    <p class="muted" style="margin: 0;">Informasi ini tampil di halaman link-in-bio publik Anda.</p>
+  </div>
+
+  <form method="POST" enctype="multipart/form-data" class="card" novalidate>
+    {{ form.hidden_tag() }}
+    <div class="form-group">
+      {{ form.nama.label(class="form-label") }}
+      {{ form.nama(class="form-control") }}
+      {% for err in form.nama.errors %}<div class="form-error">{{ err }}</div>{% endfor %}
+    </div>
+    <div class="grid-2">
+      <div class="form-group">
+        {{ form.kota.label(class="form-label") }}
+        {{ form.kota(class="form-control", placeholder="Contoh: Bandung") }}
+      </div>
+      <div class="form-group">
+        {{ form.status_ketersediaan.label(class="form-label") }}
+        {{ form.status_ketersediaan(class="form-select") }}
+      </div>
+    </div>
+    <div class="form-group">
+      {{ form.bio.label(class="form-label") }}
+      {{ form.bio(class="form-control", placeholder="Jelaskan bidang keahlian dan pengalaman Anda...") }}
+    </div>
+    <div class="grid-2">
+      <div class="form-group">
+        {{ form.kontak_wa.label(class="form-label") }}
+        {{ form.kontak_wa(class="form-control", placeholder="62812...") }}
+      </div>
+      <div class="form-group">
+        {{ form.kontak_email.label(class="form-label") }}
+        {{ form.kontak_email(class="form-control", placeholder="email@contoh.id") }}
+      </div>
+    </div>
+    <div class="form-group">
+      {{ form.sertifikat.label(class="form-label") }}
+      {{ form.sertifikat(class="form-control") }}
+      {% if profil.file_sertifikat %}
+        <div class="muted" style="font-size: 0.85rem; margin-top: 4px;">
+          Sertifikat tersimpan: <a href="{{ url_for('static', filename=profil.file_sertifikat) }}" target="_blank" rel="noopener noreferrer">Lihat Berkas</a>
+        </div>
+      {% endif %}
+    </div>
+    <button type="submit" class="btn btn-primary">Simpan Profil</button>
+  </form>
+</div>
+{% endblock %}
+

@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Cek & Riwayat Pesanan | One For ALL{% endblock %}
+{% block content %}
+<section class="section-tight">
+  <div class="container stack-md">
+    <div>
+      <h1 style="margin: 0 0 6px;">Cek Status Pesanan</h1>
+      <p class="muted" style="margin: 0;">Masukkan kode pesanan (contoh: OFA-1A2B3C) untuk melacak progres dan pembayaran.</p>
+    </div>
+
+    <form action="{{ url_for('public.pesanan_list') }}" method="GET" class="card search-bar">
+      <label for="kode-input" class="sr-only">Kode Pesanan</label>
+      <input id="kode-input" type="text" name="kode" value="{{ kode_cari }}" class="form-control" placeholder="Masukkan kode pesanan, contoh: OFA-...">
+      <button type="submit" class="btn btn-primary">Lacak Pesanan</button>
+    </form>
+
+    {% if orders %}
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Kode</th>
+              <th>Paket & Worker</th>
+              <th>Status</th>
+              <th>Total Biaya</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for o in orders %}
+              <tr>
+                <td><strong>{{ o.kode }}</strong></td>
+                <td>
+                  <div>{{ o.paket.judul }}</div>
+                  <div class="muted" style="font-size: 0.85rem;">Worker: {{ o.worker.user.nama }}</div>
+                </td>
+                <td>
+                  <span class="badge {% if o.status_pembeli == 'Done' %}badge-ok{% elif o.status_pembeli == 'Ditolak' %}badge-err{% elif o.status_pembeli == 'On Progress' %}badge-verified{% else %}badge-warn{% endif %}">
+                    {{ o.status_pembeli }}
+                  </span>
+                  <div class="muted" style="font-size: 0.8rem; margin-top: 2px;">Tahap: {{ o.status }}</div>
+                </td>
+                <td class="price-num">{{ o.total_biaya|rupiah }}</td>
+                <td>
+                  <a href="{{ url_for('public.pesanan_detail', kode=o.kode) }}" class="btn btn-secondary btn-sm">Detail</a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <p><strong>Belum ada daftar pesanan di sesi ini.</strong></p>
+        <p class="muted">Gunakan kolom pencarian kode pesanan di atas atau mulai pesan jasa dari katalog.</p>
+        <a href="{{ url_for('public.cari') }}" class="btn btn-primary btn-sm">Cari Paket Jasa</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
+

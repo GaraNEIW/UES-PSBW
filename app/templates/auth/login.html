@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Masuk | One For ALL{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="grid-split" style="max-width: 920px; margin-inline: auto;">
+      <div class="card card-lift">
+        <h1 style="margin-top: 0;">Masuk ke OFA</h1>
+        <p class="muted">Masuk untuk mengelola pesanan, profil worker, atau verifikasi admin.</p>
+
+        <form method="POST" novalidate>
+          {{ form.hidden_tag() }}
+          <div class="form-group">
+            {{ form.identifier.label(class="form-label") }}
+            {{ form.identifier(class="form-control", placeholder="Username atau email Anda") }}
+            {% for err in form.identifier.errors %}
+              <div class="form-error">{{ err }}</div>
+            {% endfor %}
+          </div>
+          <div class="form-group">
+            {{ form.password.label(class="form-label") }}
+            {{ form.password(class="form-control", placeholder="Masukkan kata sandi") }}
+            {% for err in form.password.errors %}
+              <div class="form-error">{{ err }}</div>
+            {% endfor %}
+          </div>
+          <div class="row-wrap">
+            <button type="submit" class="btn btn-primary">Masuk Sekarang</button>
+            <a href="{{ url_for('auth.guest') }}" class="btn btn-secondary">Masuk sebagai Tamu</a>
+          </div>
+        </form>
+        <p class="muted" style="margin-top: 16px; margin-bottom: 0;">
+          Belum punya akun? <a href="{{ url_for('auth.daftar') }}">Daftar di sini</a>.
+        </p>
+      </div>
+
+      <aside class="card stack-sm" style="background: #eef4fc;">
+        <h2 style="margin-top: 0; font-size: 1.15rem;">Akun Demo Pengujian</h2>
+        <p class="muted" style="margin: 0;">Gunakan kredensial berikut untuk mencoba alur setiap peran:</p>
+        <div>
+          <strong>Admin:</strong> <code>admin</code> / <code>admin123</code>
+        </div>
+        <div>
+          <strong>Worker:</strong> <code>nadia_desain</code> / <code>worker123</code>
+        </div>
+        <div>
+          <strong>Pembeli:</strong> <code>budi</code> / <code>pembeli123</code>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+{% endblock %}
+

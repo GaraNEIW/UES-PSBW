@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status_badge %}
+{% block title %}Cari Jasa | One For ALL{% endblock %}
+{% block content %}
+<section class="section-tight">
+  <div class="container stack-md">
+    <div>
+      <h1 style="margin: 0 0 6px;">Katalog Paket Jasa</h1>
+      <p class="muted" style="margin: 0;">Saring berdasarkan bidang, kata kunci, atau urutan tarif.</p>
+    </div>
+
+    <form id="cari-form" action="{{ url_for('public.cari') }}" method="GET" class="card">
+      <div class="grid-3">
+        <div>
+          <label for="cari-q" class="form-label">Kata Kunci</label>
+          <input id="cari-q" type="search" name="q" value="{{ q }}" class="form-control" placeholder="Nama paket, keahlian, kota...">
+        </div>
+        <div>
+          <label for="cari-kat" class="form-label">Kategori</label>
+          <select id="cari-kat" name="kategori" class="form-select">
+            <option value="">Semua Kategori</option>
+            {% for kat in kategori_list %}
+              <option value="{{ kat.id }}" {% if kategori_id == kat.id %}selected{% endif %}>{{ kat.nama }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label for="cari-urut" class="form-label">Urutkan</label>
+          <select id="cari-urut" name="urut" class="form-select">
+            <option value="terbaru" {% if urut == 'terbaru' %}selected{% endif %}>Terbaru</option>
+            <option value="termurah" {% if urut == 'termurah' %}selected{% endif %}>Tarif Termurah</option>
+            <option value="termahal" {% if urut == 'termahal' %}selected{% endif %}>Tarif Tertinggi</option>
+          </select>
+        </div>
+      </div>
+      <div style="margin-top: 12px;">
+        <button type="submit" class="btn btn-primary btn-sm">Terapkan Filter</button>
+      </div>
+    </form>
+
+    <div id="cari-loading" class="alert alert-info" hidden>Memuat katalog paket jasa...</div>
+    <div id="cari-error" class="alert alert-danger" hidden>Gagal memuat data katalog. Silakan muat ulang halaman.</div>
+
+    <div id="cari-hasil" class="grid-3">
+      {% if paket_list %}
+        {% for p in paket_list %}
+          <article class="card stack-sm">
+            <div class="justify-between">
+              <span class="badge badge-neutral">{{ p.kategori.nama }}</span>
+              {% if p.worker.terverifikasi %}
+                <span class="badge badge-verified">Terverifikasi</span>
+              {% endif %}
+            </div>
+            <h3 style="margin: 4px 0 0;"><a href="{{ url_for('public.paket_detail', paket_id=p.id) }}">{{ p.judul }}</a></h3>
+            <p class="muted" style="margin: 0;">{{ p.deskripsi[:110] }}{% if p.deskripsi|length > 110 %}...{% endif %}</p>
+            <div class="row-wrap">
+              <span class="price-num">{{ p.tarif_per_jam|rupiah }}/jam</span>
+              <span class="muted">atau {{ p.tarif_per_hari|rupiah }}/hari</span>
+            </div>
+            <div class="justify-between" style="margin-top: auto; padding-top: 10px; border-top: 1px solid var(--border);">
+              <a href="{{ url_for('public.worker_profil', username=p.worker.user.username) }}">{{ p.worker.user.nama }}</a>
+              <span data-worker-status="{{ p.worker.user.username }}">
+                {{ status_badge(p.worker.status_ketersediaan) }}
+              </span>
+            </div>
+          </article>
+        {% endfor %}
+      {% else %}
+        <div class="empty-state" style="grid-column: 1 / -1;">
+          <p><strong>Tidak ada paket yang cocok.</strong></p>
+          <p class="muted">Coba kata kunci lain atau pilih semua kategori.</p>
+          <a href="{{ url_for('public.cari') }}" class="btn btn-secondary btn-sm">Reset Filter</a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}
+

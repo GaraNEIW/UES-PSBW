@@ -1,0 +1,112 @@
+{% extends "base_admin.html" %}
+{% block title %}Kelola Paket & Add-On | OFA{% endblock %}
+{% block dash_content %}
+<div class="stack-md">
+  <h1 style="margin: 0;">Paket Jasa & Add-On</h1>
+
+  <div class="grid-split">
+    <div class="stack-md">
+      {% if paket_items %}
+        {% for p in paket_items %}
+          <article class="card stack-sm">
+            <div class="justify-between">
+              <span class="badge badge-neutral">{{ p.kategori.nama }}</span>
+              <div class="row-wrap">
+                {% if p.disetujui %}
+                  <span class="badge badge-ok">Disetujui</span>
+                {% else %}
+                  <span class="badge badge-warn">Menunggu Admin</span>
+                {% endif %}
+                {% if not p.aktif %}
+                  <span class="badge badge-err">Nonaktif</span>
+                {% endif %}
+              </div>
+            </div>
+            <h2 style="margin: 0; font-size: 1.15rem;">{{ p.judul }}</h2>
+            <p class="muted" style="margin: 0;">{{ p.deskripsi }}</p>
+            <div class="price-num">{{ p.tarif_per_jam|rupiah }}/jam &bull; {{ p.tarif_per_hari|rupiah }}/hari</div>
+
+            <div style="padding-top: 10px; border-top: 1px solid var(--border);">
+              <strong style="font-size: 0.9rem;">Add-On Paket:</strong>
+              {% if p.addon_list.count() > 0 %}
+                <ul style="margin: 6px 0; padding-left: 18px;">
+                  {% for a in p.addon_list %}
+                    <li style="margin-bottom: 4px;">
+                      {{ a.nama }} (+{{ a.harga|rupiah }})
+                      <form action="{{ url_for('worker.hapus_addon', addon_id=a.id) }}" method="POST" style="display: inline;">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="btn btn-secondary btn-sm" style="min-height: 32px; padding: 0 8px; margin-left: 6px;">Hapus</button>
+                      </form>
+                    </li>
+                  {% endfor %}
+                </ul>
+              {% else %}
+                <div class="muted" style="font-size: 0.85rem;">Belum ada add-on.</div>
+              {% endif %}
+
+              <form action="{{ url_for('worker.tambah_addon', paket_id=p.id) }}" method="POST" class="search-bar" style="margin-top: 8px;">
+                {{ addon_form.hidden_tag() }}
+                <input type="text" name="nama" class="form-control" placeholder="Nama add-on baru" required>
+                <input type="number" name="harga" class="form-control" placeholder="Harga (Rp)" min="0" required>
+                <button type="submit" class="btn btn-secondary btn-sm">Tambah Add-On</button>
+              </form>
+            </div>
+
+            <div class="row-wrap" style="margin-top: 6px;">
+              <a href="{{ url_for('worker.edit_paket', paket_id=p.id) }}" class="btn btn-secondary btn-sm">Ubah Paket</a>
+              <form action="{{ url_for('worker.hapus_paket', paket_id=p.id) }}" method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-danger btn-sm">Hapus</button>
+              </form>
+            </div>
+          </article>
+        {% endfor %}
+      {% else %}
+        <div class="empty-state">
+          <p><strong>Belum ada paket jasa.</strong></p>
+          <p class="muted">Buat paket pertama Anda menggunakan formulir di samping.</p>
+        </div>
+      {% endif %}
+    </div>
+
+    <aside class="card">
+      <h2 style="margin-top: 0; font-size: 1.15rem;">Buat Paket Baru</h2>
+      <form method="POST" novalidate>
+        {{ form.hidden_tag() }}
+        <div class="form-group">
+          {{ form.kategori_id.label(class="form-label") }}
+          {{ form.kategori_id(class="form-select") }}
+        </div>
+        <div class="form-group">
+          {{ form.judul.label(class="form-label") }}
+          {{ form.judul(class="form-control", placeholder="Contoh: Desain Logo UMKM") }}
+          {% for err in form.judul.errors %}<div class="form-error">{{ err }}</div>{% endfor %}
+        </div>
+        <div class="form-group">
+          {{ form.deskripsi.label(class="form-label") }}
+          {{ form.deskripsi(class="form-control", placeholder="Rincian layanan yang didapat pembeli...") }}
+          {% for err in form.deskripsi.errors %}<div class="form-error">{{ err }}</div>{% endfor %}
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            {{ form.tarif_per_jam.label(class="form-label") }}
+            {{ form.tarif_per_jam(class="form-control") }}
+          </div>
+          <div class="form-group">
+            {{ form.tarif_per_hari.label(class="form-label") }}
+            {{ form.tarif_per_hari(class="form-control") }}
+          </div>
+        </div>
+        <div class="form-group">
+          <label style="display: flex; align-items: center; gap: 8px; min-height: 44px;">
+            {{ form.aktif() }}
+            <span>Paket langsung aktif setelah disetujui</span>
+          </label>
+        </div>
+        <button type="submit" class="btn btn-primary">Simpan Paket</button>
+      </form>
+    </aside>
+  </div>
+</div>
+{% endblock %}
+

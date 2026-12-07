@@ -1,0 +1,81 @@
+{% extends "base_admin.html" %}
+{% from "_macros.html" import status_badge %}
+{% block title %}Dashboard Worker | OFA{% endblock %}
+{% block dash_content %}
+<div class="stack-md">
+  <div class="justify-between">
+    <div>
+      <h1 style="margin: 0 0 4px;">Dashboard Worker</h1>
+      <p class="muted" style="margin: 0;">Ringkasan pesanan, paket, dan status ketersediaan Anda.</p>
+    </div>
+    <div class="row-wrap">
+      {{ status_badge(profil.status_ketersediaan) }}
+      {% if profil.terverifikasi %}
+        <span class="badge badge-verified">Terverifikasi</span>
+      {% else %}
+        <span class="badge badge-warn">Menunggu Verifikasi Admin</span>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="stat-grid">
+    <div class="stat-card">
+      <div class="stat-value">{{ order_pending }}</div>
+      <div class="stat-label">Pesanan Baru (Pending)</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value">{{ order_aktif }}</div>
+      <div class="stat-label">Pesanan Berjalan</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value">{{ order_selesai }}</div>
+      <div class="stat-label">Pesanan Selesai</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value">{{ total_paket }}</div>
+      <div class="stat-label">Total Paket Anda</div>
+    </div>
+  </div>
+
+  <div>
+    <div class="justify-between" style="margin-bottom: 12px;">
+      <h2 style="margin: 0; font-size: 1.2rem;">Pesanan Masuk Terbaru</h2>
+      <a href="{{ url_for('worker.order_list') }}" class="btn btn-secondary btn-sm">Lihat Semua</a>
+    </div>
+
+    {% if order_terbaru %}
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Kode</th>
+              <th>Pemesan</th>
+              <th>Paket</th>
+              <th>Status</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for o in order_terbaru %}
+              <tr>
+                <td><strong>{{ o.kode }}</strong></td>
+                <td>{{ o.nama_pemesan }}</td>
+                <td>{{ o.paket.judul }}</td>
+                <td><span class="badge badge-neutral">{{ o.status }}</span></td>
+                <td><a href="{{ url_for('worker.order_detail', kode=o.kode) }}" class="btn btn-primary btn-sm">Kelola</a></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <p><strong>Belum ada pesanan masuk.</strong></p>
+        <p class="muted">Lengkapi profil dan tambahkan paket jasa agar calon pembeli dapat memesan.</p>
+        <a href="{{ url_for('worker.paket_list') }}" class="btn btn-primary btn-sm">Kelola Paket</a>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+

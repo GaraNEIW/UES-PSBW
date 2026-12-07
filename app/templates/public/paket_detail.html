@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}{{ paket.judul }} | Detail Paket OFA{% endblock %}
+{% block content %}
+<section class="section-tight">
+  <div class="container">
+    <div class="grid-split">
+      <div class="card stack-md">
+        <div>
+          <span class="badge badge-neutral">{{ paket.kategori.nama }}</span>
+          <h1 style="margin: 8px 0 6px;">{{ paket.judul }}</h1>
+          <p class="muted" style="margin: 0;">
+            Oleh <a href="{{ url_for('public.worker_profil', username=paket.worker.user.username) }}">{{ paket.worker.user.nama }}</a>
+            {% if paket.worker.terverifikasi %}
+              <span class="badge badge-verified" style="margin-left: 6px;">Terverifikasi</span>
+            {% endif %}
+          </p>
+        </div>
+
+        <p style="margin: 0;">{{ paket.deskripsi }}</p>
+
+        <div class="grid-2">
+          <div class="stat-card">
+            <div class="stat-label">Tarif per Jam</div>
+            <div class="stat-value" style="font-size: 1.35rem;">{{ paket.tarif_per_jam|rupiah }}</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Tarif per Hari</div>
+            <div class="stat-value" style="font-size: 1.35rem;">{{ paket.tarif_per_hari|rupiah }}</div>
+          </div>
+        </div>
+
+        {% if addons %}
+          <div>
+            <h2 style="font-size: 1.1rem; margin-bottom: 8px;">Add-On Tersedia</h2>
+            <ul style="margin: 0; padding-left: 18px;">
+              {% for a in addons %}
+                <li>{{ a.nama }} (<span class="price-num">+{{ a.harga|rupiah }}</span>)</li>
+              {% endfor %}
+            </ul>
+          </div>
+        {% endif %}
+      </div>
+
+      <aside
+        id="estimasi-kalkulator"
+        class="card card-lift stack-md"
+        data-tarif-jam="{{ paket.tarif_per_jam }}"
+        data-tarif-hari="{{ paket.tarif_per_hari }}"
+      >
+        <h2 style="margin: 0; font-size: 1.2rem;">Kalkulator Estimasi Biaya</h2>
+        <div class="form-group" style="margin-bottom: 0;">
+          <label for="calc-satuan" class="form-label">Satuan Waktu</label>
+          <select id="calc-satuan" class="form-select">
+            <option value="jam">Per Jam ({{ paket.tarif_per_jam|rupiah }})</option>
+            <option value="hari">Per Hari ({{ paket.tarif_per_hari|rupiah }})</option>
+          </select>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 0;">
+          <label for="calc-jumlah" class="form-label">Jumlah Durasi</label>
+          <input id="calc-jumlah" type="number" min="1" value="1" class="form-control">
+          <div id="calc-error" class="form-error" hidden></div>
+        </div>
+
+        {% if addons %}
+          <div>
+            <div class="form-label">Pilih Add-On (Opsional)</div>
+            <div class="stack-sm">
+              {% for a in addons %}
+                <label style="display: flex; align-items: center; gap: 8px; min-height: 44px;">
+                  <input type="checkbox" class="calc-addon" data-harga="{{ a.harga }}">
+                  <span>{{ a.nama }} (+{{ a.harga|rupiah }})</span>
+                </label>
+              {% endfor %}
+            </div>
+          </div>
+        {% endif %}
+
+        <div style="padding-top: 12px; border-top: 1px solid var(--border);">
+          <div class="justify-between">
+            <span>Estimasi Total</span>
+            <strong id="calc-total" class="price-num" style="font-size: 1.25rem;">{{ paket.tarif_per_jam|rupiah }}</strong>
+          </div>
+          <div class="justify-between muted" style="font-size: 0.9rem; margin-top: 4px;">
+            <span>Estimasi DP 50%</span>
+            <span id="calc-dp">{{ (paket.tarif_per_jam // 2)|rupiah }}</span>
+          </div>
+        </div>
+
+        <a href="{{ url_for('public.buat_order', paket_id=paket.id) }}" class="btn btn-primary">Pesan Paket Ini</a>
+      </aside>
+    </div>
+  </div>
+</section>
+{% endblock %}
+

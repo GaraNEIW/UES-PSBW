@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% from "_macros.html" import worker_card %}
+{% block title %}One For ALL (OFA) | Direktori & Rate Card Jasa{% endblock %}
+{% block content %}
+<section class="hero-ocean">
+  <div class="container hero-grid">
+    <div>
+      <h1 class="hero-title">Satu halaman profil, katalog tarif, dan alur pesan jasa yang jelas.</h1>
+      <p class="hero-lead">
+        Temukan penyedia jasa dari berbagai bidang, hitung estimasi biaya di awal, koordinasi langsung, dan pantau progres hingga pelunasan di satu tempat.
+      </p>
+      <form action="{{ url_for('public.cari') }}" method="GET" class="search-bar" role="search">
+        <label for="hero-q" class="sr-only">Cari jasa atau nama worker</label>
+        <input id="hero-q" type="search" name="q" class="form-control" placeholder="Cari jasa desain, website, les privat, atau kota...">
+        <button type="submit" class="btn btn-primary">Cari Jasa</button>
+      </form>
+    </div>
+
+    <div class="glass stack-sm">
+      <h2 style="margin: 0; font-size: 1.15rem; color: #ffffff;">Alur Pesanan Transparan</h2>
+      <ol style="margin: 0; padding-left: 18px; color: var(--es); display: flex; flex-direction: column; gap: 6px;">
+        <li>Pilih paket worker dan ajukan pesanan (bisa sebagai tamu).</li>
+        <li>Koordinasi jadwal dan kebutuhan setelah worker menerima pesanan.</li>
+        <li>Setujui total biaya akhir, bayar DP 50%, lalu pantau progres.</li>
+        <li>Lakukan pelunasan setelah pekerjaan selesai dan terverifikasi.</li>
+      </ol>
+      <div class="row-wrap" style="margin-top: 6px;">
+        <a href="{{ url_for('auth.guest') }}" class="btn btn-outline-light btn-sm">Masuk sebagai Tamu</a>
+        <a href="{{ url_for('public.pesanan_list') }}" class="btn btn-outline-light btn-sm">Cek Kode Pesanan</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section-tight">
+  <div class="container">
+    <h2 style="margin-top: 0;">Bidang Jasa</h2>
+    <div class="category-strip">
+      {% for kat in kategori_list %}
+        <a href="{{ url_for('public.cari', kategori=kat.id) }}" class="cat-chip">
+          <span>{{ kat.nama }}</span>
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section-tight">
+  <div class="container">
+    <div class="justify-between" style="margin-bottom: 16px;">
+      <h2 style="margin: 0;">Worker Terdaftar</h2>
+      <a href="{{ url_for('public.cari') }}" class="btn btn-secondary btn-sm">Lihat Semua Paket</a>
+    </div>
+    {% if worker_list %}
+      <div class="grid-3">
+        {% for w in worker_list %}
+          {{ worker_card(w) }}
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <p>Belum ada worker terdaftar.</p>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="section-tight">
+  <div class="container">
+    <h2 style="margin-top: 0;">Paket Jasa Terbaru</h2>
+    {% if paket_terbaru %}
+      <div class="grid-2">
+        {% for p in paket_terbaru %}
+          <article class="card stack-sm">
+            <div class="justify-between">
+              <span class="badge badge-neutral">{{ p.kategori.nama }}</span>
+              <span class="price-num">{{ p.tarif_per_jam|rupiah }}/jam</span>
+            </div>
+            <h3 style="margin: 0;"><a href="{{ url_for('public.paket_detail', paket_id=p.id) }}">{{ p.judul }}</a></h3>
+            <p class="muted" style="margin: 0;">{{ p.deskripsi[:120] }}{% if p.deskripsi|length > 120 %}...{% endif %}</p>
+            <div class="justify-between" style="margin-top: auto; padding-top: 8px; border-top: 1px solid var(--border);">
+              <a href="{{ url_for('public.worker_profil', username=p.worker.user.username) }}">{{ p.worker.user.nama }}</a>
+              <a href="{{ url_for('public.buat_order', paket_id=p.id) }}" class="btn btn-primary btn-sm">Pesan Paket</a>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <p>Belum ada paket yang disetujui.</p>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
+

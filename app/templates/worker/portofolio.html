@@ -1,0 +1,61 @@
+{% extends "base_admin.html" %}
+{% block title %}Portofolio Worker | OFA{% endblock %}
+{% block dash_content %}
+<div class="stack-md">
+  <h1 style="margin: 0;">Kelola Portofolio</h1>
+
+  <div class="grid-split">
+    <div class="stack-md">
+      {% if items %}
+        <div class="grid-2">
+          {% for item in items %}
+            <article class="card stack-sm">
+              {% if item.gambar %}
+                <img src="{{ url_for('static', filename=item.gambar) }}" alt="{{ item.judul }}" width="360" height="220" style="border-radius: 8px; object-fit: cover;">
+              {% endif %}
+              <h2 style="margin: 0; font-size: 1.05rem;">{{ item.judul }}</h2>
+              <p class="muted" style="margin: 0;">{{ item.deskripsi }}</p>
+              <form action="{{ url_for('worker.hapus_portofolio', item_id=item.id) }}" method="POST" style="margin-top: auto;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-danger btn-sm">Hapus</button>
+              </form>
+            </article>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-state">
+          <p><strong>Belum ada karya di portofolio.</strong></p>
+          <p class="muted">Tambahkan karya melalui formulir di samping agar calon pembeli melihat hasil kerja Anda.</p>
+        </div>
+      {% endif %}
+    </div>
+
+    <aside class="card">
+      <h2 style="margin-top: 0; font-size: 1.15rem;">Tambah Karya Baru</h2>
+      <form method="POST" enctype="multipart/form-data" novalidate>
+        {{ form.hidden_tag() }}
+        <div class="form-group">
+          {{ form.judul.label(class="form-label") }}
+          {{ form.judul(class="form-control", placeholder="Judul karya") }}
+          {% for err in form.judul.errors %}<div class="form-error">{{ err }}</div>{% endfor %}
+        </div>
+        <div class="form-group">
+          {{ form.deskripsi.label(class="form-label") }}
+          {{ form.deskripsi(class="form-control", placeholder="Ringkasan hasil karya") }}
+          {% for err in form.deskripsi.errors %}<div class="form-error">{{ err }}</div>{% endfor %}
+        </div>
+        <div class="form-group">
+          {{ form.tautan.label(class="form-label") }}
+          {{ form.tautan(class="form-control", placeholder="https://...") }}
+        </div>
+        <div class="form-group">
+          {{ form.gambar.label(class="form-label") }}
+          {{ form.gambar(class="form-control") }}
+        </div>
+        <button type="submit" class="btn btn-primary">Tambah Portofolio</button>
+      </form>
+    </aside>
+  </div>
+</div>
+{% endblock %}
+

@@ -1,0 +1,45 @@
+{% extends "base_admin.html" %}
+{% block title %}Pesanan Masuk | Worker OFA{% endblock %}
+{% block dash_content %}
+<div class="stack-md">
+  <h1 style="margin: 0;">Daftar Pesanan Masuk</h1>
+
+  {% if orders %}
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Kode</th>
+            <th>Pemesan</th>
+            <th>Paket</th>
+            <th>Total Biaya</th>
+            <th>Status</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for o in orders %}
+            <tr>
+              <td><strong>{{ o.kode }}</strong></td>
+              <td>
+                <div>{{ o.nama_pemesan }}</div>
+                <div class="muted" style="font-size: 0.85rem;">{{ o.kontak_pembeli }}</div>
+              </td>
+              <td>{{ o.paket.judul }}</td>
+              <td class="price-num">{{ o.total_biaya|rupiah }}</td>
+              <td><span class="badge badge-neutral">{{ o.status }}</span></td>
+              <td><a href="{{ url_for('worker.order_detail', kode=o.kode) }}" class="btn btn-primary btn-sm">Kelola</a></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <p><strong>Belum ada pesanan masuk.</strong></p>
+      <p class="muted">Pesanan dari pembeli akan muncul di halaman ini.</p>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}
+

@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Buat Pesanan | One For ALL{% endblock %}
+{% block content %}
+<section class="section-tight">
+  <div class="container">
+    <div class="card card-lift" style="max-width: 680px; margin-inline: auto;">
+      <h1 style="margin-top: 0;">Form Pesanan Jasa</h1>
+      <p class="muted">
+        Paket: <strong>{{ paket.judul }}</strong> oleh {{ paket.worker.user.nama }}.
+        {% if not current_user.is_authenticated %}
+          Anda memesan sebagai <strong>Tamu</strong>. Simpan kode pesanan setelah mengirim form.
+        {% endif %}
+      </p>
+
+      <form method="POST" novalidate>
+        {{ form.hidden_tag() }}
+        <div class="form-group">
+          {{ form.nama_pemesan.label(class="form-label") }}
+          {{ form.nama_pemesan(class="form-control", placeholder="Nama Anda") }}
+          {% for err in form.nama_pemesan.errors %}
+            <div class="form-error">{{ err }}</div>
+          {% endfor %}
+        </div>
+        <div class="form-group">
+          {{ form.kontak_pemesan.label(class="form-label") }}
+          {{ form.kontak_pemesan(class="form-control", placeholder="Contoh: 081234567890 atau email@contoh.id") }}
+          {% for err in form.kontak_pemesan.errors %}
+            <div class="form-error">{{ err }}</div>
+          {% endfor %}
+        </div>
+        <div class="form-group">
+          {{ form.tanggal_perkiraan.label(class="form-label") }}
+          {{ form.tanggal_perkiraan(class="form-control", placeholder="Contoh: 20 Desember 2026") }}
+          {% for err in form.tanggal_perkiraan.errors %}
+            <div class="form-error">{{ err }}</div>
+          {% endfor %}
+        </div>
+        <div class="form-group">
+          {{ form.deskripsi_pekerjaan.label(class="form-label") }}
+          {{ form.deskripsi_pekerjaan(class="form-control", placeholder="Jelaskan gambaran besar kebutuhan dan hasil yang diharapkan...") }}
+          {% for err in form.deskripsi_pekerjaan.errors %}
+            <div class="form-error">{{ err }}</div>
+          {% endfor %}
+        </div>
+
+        <div class="row-wrap">
+          <button type="submit" class="btn btn-primary">Kirim Pesanan</button>
+          <a href="{{ url_for('public.paket_detail', paket_id=paket.id) }}" class="btn btn-secondary">Kembali ke Paket</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}
+

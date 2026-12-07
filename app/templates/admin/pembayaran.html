@@ -1,0 +1,72 @@
+{% extends "base_admin.html" %}
+{% block title %}Verifikasi Pembayaran | Admin OFA{% endblock %}
+{% block dash_content %}
+<div class="stack-md">
+  <h1 style="margin: 0;">Verifikasi Pembayaran</h1>
+
+  {% if pembayaran_items %}
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Order</th>
+            <th>Jenis & Metode</th>
+            <th>Nominal</th>
+            <th>Bukti</th>
+            <th>Status</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in pembayaran_items %}
+            <tr>
+              <td>
+                <strong>{{ p.order.kode }}</strong>
+                <div class="muted" style="font-size: 0.85rem;">{{ p.order.nama_pemesan }}</div>
+              </td>
+              <td>{{ p.jenis|upper }} ({{ p.metode|upper }})</td>
+              <td class="price-num">{{ p.jumlah|rupiah }}</td>
+              <td>
+                {% if p.bukti %}
+                  <a href="{{ url_for('static', filename=p.bukti) }}" target="_blank" rel="noopener noreferrer">Lihat Bukti</a>
+                {% else %}
+                  <span class="muted">-</span>
+                {% endif %}
+              </td>
+              <td>
+                <span class="badge {% if p.status_verifikasi == 'terverifikasi' %}badge-ok{% elif p.status_verifikasi == 'ditolak' %}badge-err{% else %}badge-warn{% endif %}">
+                  {{ p.status_verifikasi }}
+                </span>
+              </td>
+              <td>
+                {% if p.status_verifikasi == 'menunggu' %}
+                  <div class="row-wrap">
+                    <form action="{{ url_for('admin.verifikasi_pembayaran', bayar_id=p.id) }}" method="POST">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      <input type="hidden" name="aksi" value="setujui">
+                      <button type="submit" class="btn btn-primary btn-sm">Verifikasi</button>
+                    </form>
+                    <form action="{{ url_for('admin.verifikasi_pembayaran', bayar_id=p.id) }}" method="POST">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      <input type="hidden" name="aksi" value="tolak">
+                      <button type="submit" class="btn btn-danger btn-sm">Tolak</button>
+                    </form>
+                  </div>
+                {% else %}
+                  <span class="muted">Selesai diproses</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <p><strong>Belum ada pembayaran yang perlu diverifikasi.</strong></p>
+      <p class="muted">Bukti pembayaran dari pembeli akan muncul di daftar ini.</p>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}
+

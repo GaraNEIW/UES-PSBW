@@ -1,0 +1,33 @@
+{% macro status_badge(status) %}
+  {% if status == 'tersedia' %}
+    <span class="badge badge-ok"><span class="status-dot"></span>Tersedia</span>
+  {% elif status == 'sibuk' %}
+    <span class="badge badge-warn"><span class="status-dot"></span>Sibuk</span>
+  {% else %}
+    <span class="badge badge-neutral"><span class="status-dot"></span>Libur</span>
+  {% endif %}
+{% endmacro %}
+
+{% macro worker_card(w) %}
+  <article class="card stack-sm">
+    <div class="row-wrap" style="flex-wrap: nowrap;">
+      <div class="avatar-initial" aria-hidden="true">{{ w.inisial }}</div>
+      <div style="min-width: 0;">
+        <h3 style="margin: 0; font-size: 1.05rem;">
+          <a href="{{ url_for('public.worker_profil', username=w.user.username) }}">{{ w.user.nama }}</a>
+        </h3>
+        <div class="muted" style="font-size: 0.85rem;">{{ w.kota or 'Indonesia' }}</div>
+      </div>
+    </div>
+    <p class="muted" style="margin: 4px 0 8px;">{{ w.bio[:110] }}{% if w.bio|length > 110 %}...{% endif %}</p>
+    <div class="justify-between" style="margin-top: auto; padding-top: 10px; border-top: 1px solid var(--border);">
+      <span data-worker-status="{{ w.user.username }}">
+        {{ status_badge(w.status_ketersediaan) }}
+      </span>
+      {% if w.terverifikasi %}
+        <span class="badge badge-verified">Terverifikasi</span>
+      {% endif %}
+    </div>
+  </article>
+{% endmacro %}
+

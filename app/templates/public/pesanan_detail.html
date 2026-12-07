@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% block title %}Pesanan {{ order.kode }} | One For ALL{% endblock %}
+{% block content %}
+<section class="section-tight">
+  <div class="container stack-md">
+    <div class="justify-between">
+      <div>
+        <h1 style="margin: 0 0 4px;">Pesanan {{ order.kode }}</h1>
+        <p class="muted" style="margin: 0;">Paket: {{ order.paket.judul }} &bull; Worker: {{ order.worker.user.nama }}</p>
+      </div>
+      <div class="row-wrap no-print">
+        <span class="badge {% if order.status_pembeli == 'Done' %}badge-ok{% elif order.status_pembeli == 'Ditolak' %}badge-err{% elif order.status_pembeli == 'On Progress' %}badge-verified{% else %}badge-warn{% endif %}">
+          Status: {{ order.status_pembeli }} ({{ order.status }})
+        </span>
+        <button type="button" onclick="window.print()" class="btn btn-secondary btn-sm">Cetak Ringkasan</button>
+      </div>
+    </div>
+
+    <div class="grid-split">
+      <div class="stack-md">
+        <div class="card stack-sm">
+          <h2 style="margin: 0; font-size: 1.15rem;">Detail Permintaan</h2>
+          <div><strong>Pemesan:</strong> {{ order.nama_pemesan }} ({{ order.kontak_pembeli }})</div>
+          <div><strong>Perkiraan Jadwal:</strong> {{ order.tanggal_perkiraan }}</div>
+          <div><strong>Deskripsi Pekerjaan:</strong></div>
+          <p class="muted" style="margin: 0;">{{ order.deskripsi_pekerjaan }}</p>
+        </div>
+
+        {% if order.kontak_worker_terbuka %}
+          <div class="card stack-sm" style="border-color: var(--sky);">
+            <h2 style="margin: 0; font-size: 1.15rem;">Koordinasi & Kontak Worker</h2>
+            <p class="muted" style="margin: 0;">Pesanan telah diterima. Silakan koordinasi jadwal dan detail melalui kontak berikut, lalu lakukan pembayaran tetap melalui website OFA.</p>
+            <div><strong>WhatsApp:</strong> {{ order.worker.kontak_wa or '-' }}</div>
+            <div><strong>Email:</strong> {{ order.worker.kontak_email or '-' }}</div>
+            {% if order.link_meeting %}
+              <div><strong>Link Meeting:</strong> <a href="{{ order.link_meeting }}" target="_blank" rel="noopener noreferrer">{{ order.link_meeting }}</a></div>
+            {% endif %}
+            {% if order.ringkasan_kebutuhan %}
+              <div style="padding-top: 8px; border-top: 1px solid var(--border);">
+                <strong>Ringkasan Hasil Koordinasi:</strong>
+                <p style="margin: 4px 0 0;">{{ order.ringkasan_kebutuhan }}</p>
+              </div>
+            {% endif %}
+          </div>
+        {% else %}
+          <div class="card">
+            <h2 style="margin-top: 0; font-size: 1.1rem;">Kontak Worker</h2>
+            <p class="muted" style="margin-bottom: 0;">Kontak WhatsApp dan email worker akan terbuka otomatis setelah worker menerima pesanan ini.</p>
+          </div>
+        {% endif %}
+
+        <div class="card stack-sm">
+          <h2 style="margin: 0; font-size: 1.15rem;">Progres Pekerjaan</h2>
+          {% if order.progres_list %}
+            <div class="stack-md">
+              {% for prog in order.progres_list %}
+                <div style="padding-bottom: 12px; border-bottom: 1px solid var(--border);">
+                  <div class="muted" style="font-size: 0.82rem;">{{ prog.dibuat.strftime('%d-%m-%Y %H:%M') }}</div>
+                  <p style="margin: 4px 0;">{{ prog.catatan }}</p>
+                  {% if prog.foto %}
+                    <img src="{{ url_for('static', filename=prog.foto) }}" alt="Foto progres {{ order.kode }}" width="360" height="220" style="border-radius: 8px; object-fit: cover;">
+                  {% endif %}
+                </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <p class="muted" style="margin: 0;">Belum ada catatan progres dari worker.</p>
+          {% endif %}
+        </div>
+      </div>
+
+      <aside class="stack-md">
+        <div class="card card-lift stack-sm">
+          <h2 style="margin: 0; font-size: 1.15rem;">Ringkasan Biaya & Pembayaran</h2>
+          <div class="justify-between">
+            <span>Total Biaya Akhir</span>
+            <strong class="price-num" style="font-size: 1.2rem;">{{ order.total_biaya|rupiah }}</strong>
+          </div>
+          <div class="justify-between muted">
+            <span>DP (50%)</span>
+            <span>{{ order.nominal_dp|rupiah }}</span>
+          </div>
+          <div class="justify-between muted">
+            <span>Pelunasan</span>
+            <span>{{ order.nominal_pelunasan|rupiah }}</span>
+          </div>
+
+          {% if order.status == 'koordinasi' %}
+            <div style="padding-top: 10px; border-top: 1px solid var(--border);" class="stack-sm">
+              <div>Persetujuan Pembeli: <strong>{{ 'Sudah' if order.tarif_disetujui_pembeli else 'Belum' }}</strong></div>
+              <div>Persetujuan Admin: <strong>{{ 'Sudah' if order.tarif_disetujui_admin else 'Menunggu' }}</strong></div>
+              {% if not order.tarif_disetujui_pembeli %}
+                <form action="{{ url_for('public.setujui_biaya', kode=order.kode) }}" method="POST">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="btn btn-primary" style="width: 100%;">Setujui Total Biaya</button>
+                </form>
+              {% endif %}
+            </div>
+          {% elif order.status in ['menunggu_dp', 'on_progress'] %}
+            <a href="{{ url_for('public.bayar', kode=order.kode) }}" class="btn btn-primary no-print">
+              {% if not dp_terverifikasi %}Bayar DP 50%{% else %}Bayar Pelunasan{% endif %}
+            </a>
+          {% elif order.status == 'done' %}
+            <div class="alert alert-success" style="margin-top: 8px;">Pembayaran lunas dan pekerjaan selesai.</div>
+          {% endif %}
+        </div>
+
+        {% if pembayaran_list %}
+          <div class="card stack-sm">
+            <h3 style="margin: 0; font-size: 1rem;">Riwayat Pembayaran</h3>
+            {% for pay in pembayaran_list %}
+              <div style="padding-bottom: 8px; border-bottom: 1px solid var(--border);">
+                <div class="justify-between">
+                  <strong>{{ pay.jenis|upper }} ({{ pay.metode|upper }})</strong>
+                  <span class="badge {% if pay.status_verifikasi == 'terverifikasi' %}badge-ok{% elif pay.status_verifikasi == 'ditolak' %}badge-err{% else %}badge-warn{% endif %}">
+                    {{ pay.status_verifikasi }}
+                  </span>
+                </div>
+                <div class="price-num">{{ pay.jumlah|rupiah }}</div>
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      </aside>
+    </div>
+  </div>
+</section>
+{% endblock %}
+

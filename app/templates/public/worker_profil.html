@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status_badge %}
+{% block title %}{{ profil.user.nama }} | Profil Worker OFA{% endblock %}
+{% block content %}
+<section class="hero-ocean">
+  <div class="container">
+    <div class="glass" style="max-width: 820px; margin-inline: auto;">
+      <div class="row-wrap" style="align-items: flex-start;">
+        <div class="avatar-initial avatar-lg" aria-hidden="true">{{ profil.inisial }}</div>
+        <div style="flex: 1 1 240px;">
+          <div class="row-wrap">
+            <h1 style="margin: 0; font-size: clamp(1.4rem, 2.5vw, 2rem); color: #ffffff;">{{ profil.user.nama }}</h1>
+            {% if profil.terverifikasi %}
+              <span class="badge badge-verified">Terverifikasi</span>
+            {% endif %}
+          </div>
+          <div style="color: var(--es); margin-top: 4px;">@{{ profil.user.username }} &bull; {{ profil.kota or 'Indonesia' }}</div>
+          <p style="margin: 10px 0 12px; color: #ffffff;">{{ profil.bio or 'Penyedia jasa di One For ALL.' }}</p>
+          <div class="row-wrap">
+            <span data-worker-status="{{ profil.user.username }}">
+              {{ status_badge(profil.status_ketersediaan) }}
+            </span>
+            <span class="badge badge-neutral">Kontak dibuka setelah pesanan diterima</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section-tight">
+  <div class="container stack-md" style="max-width: 820px;">
+    <div>
+      <h2 style="margin-top: 0;">Katalog Paket Jasa</h2>
+      {% if paket_list %}
+        <div class="stack-md">
+          {% for p in paket_list %}
+            <article class="card stack-sm">
+              <div class="justify-between">
+                <span class="badge badge-neutral">{{ p.kategori.nama }}</span>
+                <span class="price-num">{{ p.tarif_per_jam|rupiah }}/jam &bull; {{ p.tarif_per_hari|rupiah }}/hari</span>
+              </div>
+              <h3 style="margin: 0;">{{ p.judul }}</h3>
+              <p class="muted" style="margin: 0;">{{ p.deskripsi }}</p>
+              <div class="row-wrap" style="margin-top: 6px;">
+                <a href="{{ url_for('public.paket_detail', paket_id=p.id) }}" class="btn btn-secondary btn-sm">Hitung Estimasi</a>
+                <a href="{{ url_for('public.buat_order', paket_id=p.id) }}" class="btn btn-primary btn-sm">Pesan Sekarang</a>
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-state">
+          <p>Worker ini belum memiliki paket aktif yang disetujui.</p>
+        </div>
+      {% endif %}
+    </div>
+
+    <div>
+      <h2>Portofolio</h2>
+      {% if portofolio_list %}
+        <div class="grid-2">
+          {% for item in portofolio_list %}
+            <article class="card stack-sm">
+              {% if item.gambar %}
+                <img src="{{ url_for('static', filename=item.gambar) }}" alt="{{ item.judul }}" width="400" height="240" style="border-radius: 8px; object-fit: cover; aspect-ratio: 16/10;">
+              {% endif %}
+              <h3 style="margin: 0; font-size: 1.05rem;">{{ item.judul }}</h3>
+              <p class="muted" style="margin: 0;">{{ item.deskripsi }}</p>
+              {% if item.tautan %}
+                <a href="{{ item.tautan }}" target="_blank" rel="noopener noreferrer">Lihat Tautan Karya</a>
+              {% endif %}
+            </article>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-state">
+          <p class="muted">Belum ada portofolio yang diunggah.</p>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}
+

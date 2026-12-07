@@ -1,0 +1,53 @@
+{% extends "base_admin.html" %}
+{% block title %}Monitoring Order | Admin OFA{% endblock %}
+{% block dash_content %}
+<div class="stack-md">
+  <h1 style="margin: 0;">Monitoring Semua Pesanan</h1>
+
+  {% if orders %}
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Kode</th>
+            <th>Pemesan & Worker</th>
+            <th>Total Biaya</th>
+            <th>Status</th>
+            <th>Tarif Admin</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for o in orders %}
+            <tr>
+              <td><strong>{{ o.kode }}</strong></td>
+              <td>
+                <div>Pemesan: {{ o.nama_pemesan }}</div>
+                <div class="muted" style="font-size: 0.85rem;">Worker: {{ o.worker.user.nama }}</div>
+              </td>
+              <td class="price-num">{{ o.total_biaya|rupiah }}</td>
+              <td><span class="badge badge-neutral">{{ o.status }}</span></td>
+              <td>
+                {% if o.status == 'koordinasi' and not o.tarif_disetujui_admin %}
+                  <form action="{{ url_for('admin.setujui_tarif', kode=o.kode) }}" method="POST">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-primary btn-sm">Setujui Tarif</button>
+                  </form>
+                {% elif o.tarif_disetujui_admin %}
+                  <span class="badge badge-ok">Disetujui</span>
+                {% else %}
+                  <span class="muted">-</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <p>Belum ada pesanan masuk.</p>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}
+

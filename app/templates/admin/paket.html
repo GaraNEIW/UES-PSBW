@@ -1,0 +1,59 @@
+{% extends "base_admin.html" %}
+{% block title %}Persetujuan Paket | Admin OFA{% endblock %}
+{% block dash_content %}
+<div class="stack-md">
+  <h1 style="margin: 0;">Persetujuan Paket & Tarif</h1>
+
+  {% if paket_items %}
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Judul Paket</th>
+            <th>Worker</th>
+            <th>Tarif</th>
+            <th>Status</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in paket_items %}
+            <tr>
+              <td>
+                <strong>{{ p.judul }}</strong>
+                <div class="muted" style="font-size: 0.85rem;">{{ p.kategori.nama }}</div>
+              </td>
+              <td>{{ p.worker.user.nama }}</td>
+              <td class="price-num">{{ p.tarif_per_jam|rupiah }}/jam &bull; {{ p.tarif_per_hari|rupiah }}/hari</td>
+              <td>
+                {% if p.disetujui %}
+                  <span class="badge badge-ok">Disetujui</span>
+                {% else %}
+                  <span class="badge badge-warn">Menunggu</span>
+                {% endif %}
+              </td>
+              <td>
+                <form action="{{ url_for('admin.setujui_paket', paket_id=p.id) }}" method="POST">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  {% if p.disetujui %}
+                    <input type="hidden" name="aksi" value="batal">
+                    <button type="submit" class="btn btn-secondary btn-sm">Batalkan</button>
+                  {% else %}
+                    <input type="hidden" name="aksi" value="setujui">
+                    <button type="submit" class="btn btn-primary btn-sm">Setujui</button>
+                  {% endif %}
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <p>Belum ada paket yang dibuat worker.</p>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}
+

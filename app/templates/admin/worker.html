@@ -1,0 +1,68 @@
+{% extends "base_admin.html" %}
+{% block title %}Verifikasi Worker | Admin OFA{% endblock %}
+{% block dash_content %}
+<div class="stack-md">
+  <h1 style="margin: 0;">Verifikasi Worker</h1>
+
+  {% if workers %}
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Worker</th>
+            <th>Kota & Kontak</th>
+            <th>Sertifikat</th>
+            <th>Status</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for w in workers %}
+            <tr>
+              <td>
+                <strong>{{ w.user.nama }}</strong>
+                <div class="muted" style="font-size: 0.85rem;">@{{ w.user.username }}</div>
+              </td>
+              <td>
+                <div>{{ w.kota or '-' }}</div>
+                <div class="muted" style="font-size: 0.85rem;">{{ w.kontak_wa or w.kontak_email }}</div>
+              </td>
+              <td>
+                {% if w.file_sertifikat %}
+                  <a href="{{ url_for('static', filename=w.file_sertifikat) }}" target="_blank" rel="noopener noreferrer">Lihat Berkas</a>
+                {% else %}
+                  <span class="muted">Belum unggah</span>
+                {% endif %}
+              </td>
+              <td>
+                {% if w.terverifikasi %}
+                  <span class="badge badge-verified">Terverifikasi</span>
+                {% else %}
+                  <span class="badge badge-warn">Menunggu</span>
+                {% endif %}
+              </td>
+              <td>
+                <form action="{{ url_for('admin.verifikasi_worker', worker_id=w.id) }}" method="POST">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  {% if w.terverifikasi %}
+                    <input type="hidden" name="aksi" value="cabut">
+                    <button type="submit" class="btn btn-secondary btn-sm">Cabut</button>
+                  {% else %}
+                    <input type="hidden" name="aksi" value="setujui">
+                    <button type="submit" class="btn btn-primary btn-sm">Setujui</button>
+                  {% endif %}
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <p>Belum ada worker terdaftar.</p>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}
+

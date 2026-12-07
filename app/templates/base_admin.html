@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Dashboard OFA{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-bar">
+      <a href="{{ url_for('public.index') }}" class="brand">
+        <span class="brand-mark" aria-hidden="true">OFA</span>
+        <span>One For ALL</span>
+      </a>
+      <div class="row-wrap">
+        <a href="{{ url_for('public.index') }}" class="btn btn-outline-light btn-sm">Lihat Situs</a>
+        <a href="{{ url_for('auth.logout') }}" class="btn btn-primary btn-sm">Keluar</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="dash-shell">
+    <aside class="dash-sidebar" aria-label="Menu dashboard">
+      <div class="justify-between">
+        <div>
+          <div style="font-weight: 700;">{{ current_user.nama }}</div>
+          <div style="font-size: 0.82rem; color: var(--es);">{{ current_user.role|upper }}</div>
+        </div>
+        <button
+          type="button"
+          id="dash-toggle"
+          class="nav-toggle"
+          aria-expanded="false"
+          aria-controls="dash-nav"
+        >
+          <span>Menu Dashboard</span>
+        </button>
+      </div>
+
+      <nav id="dash-nav" class="dash-nav-list">
+        {% if current_user.role == 'worker' %}
+          <span class="dash-nav-label">Menu Worker</span>
+          <a href="{{ url_for('worker.dashboard') }}" class="dash-nav-link {% if request.endpoint == 'worker.dashboard' %}is-active{% endif %}">Ringkasan</a>
+          <a href="{{ url_for('worker.profil') }}" class="dash-nav-link {% if request.endpoint == 'worker.profil' %}is-active{% endif %}">Profil & Sertifikat</a>
+          <a href="{{ url_for('worker.portofolio') }}" class="dash-nav-link {% if request.endpoint == 'worker.portofolio' %}is-active{% endif %}">Portofolio</a>
+          <a href="{{ url_for('worker.paket_list') }}" class="dash-nav-link {% if request.endpoint in ['worker.paket_list', 'worker.edit_paket'] %}is-active{% endif %}">Paket & Add-On</a>
+          <a href="{{ url_for('worker.order_list') }}" class="dash-nav-link {% if request.endpoint in ['worker.order_list', 'worker.order_detail'] %}is-active{% endif %}">Pesanan Masuk</a>
+          <span class="dash-nav-label">Halaman Publik</span>
+          <a href="{{ url_for('public.worker_profil', username=current_user.username) }}" class="dash-nav-link">Lihat Halaman Link-in-Bio</a>
+        {% elif current_user.role == 'admin' %}
+          <span class="dash-nav-label">Menu Admin</span>
+          <a href="{{ url_for('admin.dashboard') }}" class="dash-nav-link {% if request.endpoint == 'admin.dashboard' %}is-active{% endif %}">Ringkasan</a>
+          <a href="{{ url_for('admin.worker_list') }}" class="dash-nav-link {% if request.endpoint == 'admin.worker_list' %}is-active{% endif %}">Verifikasi Worker</a>
+          <a href="{{ url_for('admin.paket_list') }}" class="dash-nav-link {% if request.endpoint == 'admin.paket_list' %}is-active{% endif %}">Persetujuan Paket</a>
+          <a href="{{ url_for('admin.order_list') }}" class="dash-nav-link {% if request.endpoint == 'admin.order_list' %}is-active{% endif %}">Monitoring Order</a>
+          <a href="{{ url_for('admin.pembayaran_list') }}" class="dash-nav-link {% if request.endpoint == 'admin.pembayaran_list' %}is-active{% endif %}">Verifikasi Pembayaran</a>
+        {% endif %}
+      </nav>
+    </aside>
+
+    <main class="dash-content">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="flash-stack" style="margin-top: 0; margin-bottom: 16px;" role="status" aria-live="polite">
+            {% for category, msg in messages %}
+              <div class="alert alert-{{ category }}">{{ msg }}</div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      {% block dash_content %}{% endblock %}
+    </main>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+</body>
+</html>
+

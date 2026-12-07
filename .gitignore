@@ -1,0 +1,12 @@
+venv/
+.venv/
+__pycache__/
+*.pyc
+.env
+instance/
+*.db
+app/static/uploads/*
+!app/static/uploads/.gitkeep
+migrations/
+.DS_Store
+

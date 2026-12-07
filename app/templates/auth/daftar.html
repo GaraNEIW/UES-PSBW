@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Daftar Akun | One For ALL{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="card card-lift" style="max-width: 540px; margin-inline: auto;">
+      <h1 style="margin-top: 0;">Buat Akun OFA</h1>
+      <p class="muted">Pilih peran sebagai pembeli jasa atau penyedia jasa (worker).</p>
+
+      <form method="POST" novalidate>
+        {{ form.hidden_tag() }}
+        <div class="form-group">
+          {{ form.nama.label(class="form-label") }}
+          {{ form.nama(class="form-control", placeholder="Nama lengkap Anda") }}
+          {% for err in form.nama.errors %}
+            <div class="form-error">{{ err }}</div>
+          {% endfor %}
+        </div>
+        <div class="form-group">
+          {{ form.username.label(class="form-label") }}
+          {{ form.username(class="form-control", placeholder="Contoh: ahmad_desain") }}
+          {% for err in form.username.errors %}
+            <div class="form-error">{{ err }}</div>
+          {% endfor %}
+        </div>
+        <div class="form-group">
+          {{ form.email.label(class="form-label") }}
+          {{ form.email(class="form-control", placeholder="email@contoh.id") }}
+          {% for err in form.email.errors %}
+            <div class="form-error">{{ err }}</div>
+          {% endfor %}
+        </div>
+        <div class="form-group">
+          {{ form.role.label(class="form-label") }}
+          {{ form.role(class="form-select") }}
+        </div>
+        <div class="form-group">
+          {{ form.password.label(class="form-label") }}
+          {{ form.password(class="form-control", placeholder="Minimal 6 karakter") }}
+          {% for err in form.password.errors %}
+            <div class="form-error">{{ err }}</div>
+          {% endfor %}
+        </div>
+        <div class="form-group">
+          {{ form.konfirmasi.label(class="form-label") }}
+          {{ form.konfirmasi(class="form-control", placeholder="Ketik ulang kata sandi") }}
+          {% for err in form.konfirmasi.errors %}
+            <div class="form-error">{{ err }}</div>
+          {% endfor %}
+        </div>
+        <button type="submit" class="btn btn-primary">Daftar Sekarang</button>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
