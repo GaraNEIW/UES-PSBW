@@ -1,9 +1,9 @@
 import os
-from flask import Flask, render_template
+from flask import Flask, render_template, send_from_directory
+from sqlalchemy.exc import IntegrityError
 from config import Config
-from app.extensions import db, migrate, login_manager, csrf, jwt
+from app.helpers import db, migrate, login_manager, csrf, jwt, format_rupiah
 from app.models import User
-from app.utils import format_rupiah
 
 
 def create_app(config_class=Config):
@@ -40,18 +40,42 @@ def create_app(config_class=Config):
     app.register_blueprint(admin_bp)
     app.register_blueprint(api_bp)
 
+    @app.route("/static/uploads/<path:filename>")
+    def uploaded_file(filename):
+        return send_from_directory(app.config["UPLOAD_FOLDER"], filename)
+
     @app.errorhandler(404)
     def not_found(e):
-        return render_template("errors/404.html"), 404
+        return (
+            render_template(
+                "errors/error.html",
+                code=404,
+                title="Halaman Tidak Ditemukan",
+                message="Alamat yang Anda buka tidak tersedia.",
+            ),
+            404,
+        )
 
     @app.errorhandler(403)
     def forbidden(e):
-        return render_template("errors/403.html"), 403
+        return (
+            render_template(
+                "errors/error.html",
+                code=403,
+                title="Akses Dibatasi",
+                message="Peran akun Anda tidak memiliki izin untuk membuka halaman ini.",
+            ),
+            403,
+        )
 
     with app.app_context():
         db.create_all()
         from app.seed import seed_database
 
-        seed_database()
+        try:
+            seed_database()
+        except IntegrityError:
+            # Another serverless worker may have seeded concurrently on cold start.
+            db.session.rollback()
 
     return app

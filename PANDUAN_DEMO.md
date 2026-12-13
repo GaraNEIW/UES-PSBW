@@ -34,3 +34,11 @@ Buka `http://127.0.0.1:5000` di browser. Database SQLite (`instance/ofa.db`) dan
 4. **Admin:** Login sebagai `admin`, buka **Verifikasi Pembayaran**, klik **Verifikasi** pada pembayaran DP (status pesanan berubah menjadi `On Progress`).
 5. **Selesai:** Worker mengirim update progres, pembeli mengunggah bukti **Pelunasan**, admin memverifikasi pelunasan hingga status menjadi `Done`.
 
+## 5. Deploy ke Vercel
+1. Hubungkan repository GitHub ke Vercel (sudah tersedia `vercel.json` dan `run.py`).
+2. Di **Project Settings > Environment Variables** Vercel, tambahkan:
+   - `SECRET_KEY` (string acak panjang)
+   - `JWT_SECRET_KEY` (string acak minimal 32 karakter)
+   - `DATABASE_URL` (opsional untuk demo cepat, tapi **disarankan** memakai PostgreSQL gratis seperti Neon/Supabase agar data pesanan tidak hilang saat serverless restart; jika kosong, otomatis memakai SQLite sementara di `/tmp/ofa.db`).
+
+
