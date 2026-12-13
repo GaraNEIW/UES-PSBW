@@ -16,7 +16,9 @@ class Config:
     default_sqlite = "sqlite:////tmp/ofa.db" if IS_VERCEL else f"sqlite:///{os.path.join(BASE_DIR, 'instance', 'ofa.db')}"
     database_url = os.environ.get("DATABASE_URL") or default_sqlite
     if database_url.startswith("postgres://"):
-        database_url = database_url.replace("postgres://", "postgresql://", 1)
+        database_url = database_url.replace("postgres://", "postgresql+psycopg2://", 1)
+    elif database_url.startswith("postgresql://") and "+psycopg" not in database_url:
+        database_url = database_url.replace("postgresql://", "postgresql+psycopg2://", 1)
     SQLALCHEMY_DATABASE_URI = database_url
     SQLALCHEMY_TRACK_MODIFICATIONS = False
 

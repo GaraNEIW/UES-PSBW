@@ -8,4 +8,5 @@ WTForms
 Werkzeug
 python-dotenv
 email-validator
+psycopg[binary]
 psycopg2-binary
