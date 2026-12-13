@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
+  <a href="#main-content" class="skip-link">Lewati ke konten utama</a>
   <header class="site-header">
     <div class="container">
       <div class="nav-bar">
@@ -52,7 +53,7 @@
     </div>
   </header>
 
-  <main class="site-main">
+  <main id="main-content" class="site-main">
     {% with messages = get_flashed_messages(with_categories=true) %}
       {% if messages %}
         <div class="container flash-stack" role="status" aria-live="polite">

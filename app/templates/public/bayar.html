@@ -20,18 +20,18 @@
           </ul>
         </div>
 
-        <form method="POST" enctype="multipart/form-data" novalidate>
-          {{ form.hidden_tag() }}
+        <form method="POST" enctype="multipart/form-data">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <div class="form-group">
-            {{ form.metode.label(class="form-label") }}
-            {{ form.metode(class="form-select") }}
+            <label for="metode" class="form-label">Metode Pembayaran</label>
+            <select id="metode" name="metode" class="form-select">
+              <option value="qris">QRIS OFA (Simulasi)</option>
+              <option value="transfer">Transfer Bank BCA / Mandiri (Simulasi)</option>
+            </select>
           </div>
           <div class="form-group">
-            {{ form.bukti.label(class="form-label") }}
-            {{ form.bukti(class="form-control") }}
-            {% for err in form.bukti.errors %}
-              <div class="form-error">{{ err }}</div>
-            {% endfor %}
+            <label for="bukti" class="form-label">Unggah Bukti Pembayaran (PNG/JPG/PDF)</label>
+            <input id="bukti" type="file" name="bukti" class="form-control" accept=".png,.jpg,.jpeg,.webp,.pdf" required>
           </div>
           <div class="row-wrap">
             <button type="submit" class="btn btn-primary">Kirim Bukti Pembayaran</button>
@@ -51,4 +51,3 @@
   </div>
 </section>
 {% endblock %}
-

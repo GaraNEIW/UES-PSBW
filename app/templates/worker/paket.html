@@ -35,7 +35,7 @@
                       {{ a.nama }} (+{{ a.harga|rupiah }})
                       <form action="{{ url_for('worker.hapus_addon', addon_id=a.id) }}" method="POST" style="display: inline;">
                         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                        <button type="submit" class="btn btn-secondary btn-sm" style="min-height: 32px; padding: 0 8px; margin-left: 6px;">Hapus</button>
+                        <button type="submit" class="btn btn-secondary btn-sm" style="min-height: 36px; padding: 0 10px; margin-left: 6px;">Hapus</button>
                       </form>
                     </li>
                   {% endfor %}
@@ -45,9 +45,11 @@
               {% endif %}
 
               <form action="{{ url_for('worker.tambah_addon', paket_id=p.id) }}" method="POST" class="search-bar" style="margin-top: 8px;">
-                {{ addon_form.hidden_tag() }}
-                <input type="text" name="nama" class="form-control" placeholder="Nama add-on baru" required>
-                <input type="number" name="harga" class="form-control" placeholder="Harga (Rp)" min="0" required>
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <label for="addon-nama-{{ p.id }}" class="sr-only">Nama Add-On</label>
+                <input id="addon-nama-{{ p.id }}" type="text" name="nama" class="form-control" placeholder="Nama add-on baru" required>
+                <label for="addon-harga-{{ p.id }}" class="sr-only">Harga Add-On</label>
+                <input id="addon-harga-{{ p.id }}" type="number" name="harga" class="form-control" placeholder="Harga (Rp)" min="0" required>
                 <button type="submit" class="btn btn-secondary btn-sm">Tambah Add-On</button>
               </form>
             </div>
@@ -71,35 +73,37 @@
 
     <aside class="card">
       <h2 style="margin-top: 0; font-size: 1.15rem;">Buat Paket Baru</h2>
-      <form method="POST" novalidate>
-        {{ form.hidden_tag() }}
+      <form method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <div class="form-group">
-          {{ form.kategori_id.label(class="form-label") }}
-          {{ form.kategori_id(class="form-select") }}
+          <label for="kategori_id" class="form-label">Kategori</label>
+          <select id="kategori_id" name="kategori_id" class="form-select" required>
+            {% for kat in kategori_list %}
+              <option value="{{ kat.id }}">{{ kat.nama }}</option>
+            {% endfor %}
+          </select>
         </div>
         <div class="form-group">
-          {{ form.judul.label(class="form-label") }}
-          {{ form.judul(class="form-control", placeholder="Contoh: Desain Logo UMKM") }}
-          {% for err in form.judul.errors %}<div class="form-error">{{ err }}</div>{% endfor %}
+          <label for="judul" class="form-label">Judul Paket</label>
+          <input id="judul" type="text" name="judul" class="form-control" placeholder="Contoh: Desain Logo UMKM" required>
         </div>
         <div class="form-group">
-          {{ form.deskripsi.label(class="form-label") }}
-          {{ form.deskripsi(class="form-control", placeholder="Rincian layanan yang didapat pembeli...") }}
-          {% for err in form.deskripsi.errors %}<div class="form-error">{{ err }}</div>{% endfor %}
+          <label for="deskripsi" class="form-label">Deskripsi Paket</label>
+          <textarea id="deskripsi" name="deskripsi" class="form-control" placeholder="Rincian layanan yang didapat pembeli..." required></textarea>
         </div>
         <div class="grid-2">
           <div class="form-group">
-            {{ form.tarif_per_jam.label(class="form-label") }}
-            {{ form.tarif_per_jam(class="form-control") }}
+            <label for="tarif_per_jam" class="form-label">Tarif per Jam (Rp)</label>
+            <input id="tarif_per_jam" type="number" name="tarif_per_jam" class="form-control" min="0" value="50000" required>
           </div>
           <div class="form-group">
-            {{ form.tarif_per_hari.label(class="form-label") }}
-            {{ form.tarif_per_hari(class="form-control") }}
+            <label for="tarif_per_hari" class="form-label">Tarif per Hari (Rp)</label>
+            <input id="tarif_per_hari" type="number" name="tarif_per_hari" class="form-control" min="0" value="250000" required>
           </div>
         </div>
         <div class="form-group">
           <label style="display: flex; align-items: center; gap: 8px; min-height: 44px;">
-            {{ form.aktif() }}
+            <input type="checkbox" name="aktif" checked>
             <span>Paket langsung aktif setelah disetujui</span>
           </label>
         </div>
@@ -109,4 +113,3 @@
   </div>
 </div>
 {% endblock %}
-

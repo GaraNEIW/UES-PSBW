@@ -7,40 +7,43 @@
     <p class="muted" style="margin: 0;">Informasi ini tampil di halaman link-in-bio publik Anda.</p>
   </div>
 
-  <form method="POST" enctype="multipart/form-data" class="card" novalidate>
-    {{ form.hidden_tag() }}
+  <form method="POST" enctype="multipart/form-data" class="card">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <div class="form-group">
-      {{ form.nama.label(class="form-label") }}
-      {{ form.nama(class="form-control") }}
-      {% for err in form.nama.errors %}<div class="form-error">{{ err }}</div>{% endfor %}
+      <label for="nama" class="form-label">Nama Tampilan</label>
+      <input id="nama" type="text" name="nama" class="form-control" value="{{ current_user.nama }}" required>
     </div>
     <div class="grid-2">
       <div class="form-group">
-        {{ form.kota.label(class="form-label") }}
-        {{ form.kota(class="form-control", placeholder="Contoh: Bandung") }}
+        <label for="kota" class="form-label">Kota Domisili</label>
+        <input id="kota" type="text" name="kota" class="form-control" value="{{ profil.kota }}" placeholder="Contoh: Bandung">
       </div>
       <div class="form-group">
-        {{ form.status_ketersediaan.label(class="form-label") }}
-        {{ form.status_ketersediaan(class="form-select") }}
+        <label for="status_ketersediaan" class="form-label">Status Ketersediaan</label>
+        <select id="status_ketersediaan" name="status_ketersediaan" class="form-select">
+          <option value="tersedia" {% if profil.status_ketersediaan == 'tersedia' %}selected{% endif %}>Tersedia</option>
+          <option value="sibuk" {% if profil.status_ketersediaan == 'sibuk' %}selected{% endif %}>Sibuk</option>
+          <option value="libur" {% if profil.status_ketersediaan == 'libur' %}selected{% endif %}>Libur</option>
+        </select>
       </div>
     </div>
     <div class="form-group">
-      {{ form.bio.label(class="form-label") }}
-      {{ form.bio(class="form-control", placeholder="Jelaskan bidang keahlian dan pengalaman Anda...") }}
+      <label for="bio" class="form-label">Bio Singkat</label>
+      <textarea id="bio" name="bio" class="form-control" placeholder="Jelaskan bidang keahlian dan pengalaman Anda...">{{ profil.bio }}</textarea>
     </div>
     <div class="grid-2">
       <div class="form-group">
-        {{ form.kontak_wa.label(class="form-label") }}
-        {{ form.kontak_wa(class="form-control", placeholder="62812...") }}
+        <label for="kontak_wa" class="form-label">Nomor WhatsApp</label>
+        <input id="kontak_wa" type="text" name="kontak_wa" class="form-control" value="{{ profil.kontak_wa }}" placeholder="62812...">
       </div>
       <div class="form-group">
-        {{ form.kontak_email.label(class="form-label") }}
-        {{ form.kontak_email(class="form-control", placeholder="email@contoh.id") }}
+        <label for="kontak_email" class="form-label">Email Kontak</label>
+        <input id="kontak_email" type="email" name="kontak_email" class="form-control" value="{{ profil.kontak_email }}" placeholder="email@contoh.id">
       </div>
     </div>
     <div class="form-group">
-      {{ form.sertifikat.label(class="form-label") }}
-      {{ form.sertifikat(class="form-control") }}
+      <label for="sertifikat" class="form-label">Unggah Sertifikat Keahlian (Opsional)</label>
+      <input id="sertifikat" type="file" name="sertifikat" class="form-control" accept=".png,.jpg,.jpeg,.webp,.pdf">
       {% if profil.file_sertifikat %}
         <div class="muted" style="font-size: 0.85rem; margin-top: 4px;">
           Sertifikat tersimpan: <a href="{{ url_for('static', filename=profil.file_sertifikat) }}" target="_blank" rel="noopener noreferrer">Lihat Berkas</a>
@@ -51,4 +54,3 @@
   </form>
 </div>
 {% endblock %}
-

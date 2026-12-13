@@ -36,23 +36,21 @@
     <div class="card">
       <h2 style="margin-top: 0; font-size: 1.15rem;">Catat Hasil Koordinasi & Biaya Akhir</h2>
       <p class="muted">Isi ringkasan hasil diskusi (WA/meeting) dan total biaya akhir yang disepakati bersama pembeli.</p>
-      <form method="POST" novalidate>
-        {{ koordinasi_form.hidden_tag() }}
+      <form method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <input type="hidden" name="aksi" value="koordinasi">
         <div class="form-group">
-          {{ koordinasi_form.ringkasan_kebutuhan.label(class="form-label") }}
-          {{ koordinasi_form.ringkasan_kebutuhan(class="form-control", placeholder="Rincian kebutuhan, add-on yang dipakai, dan jadwal selesai...") }}
-          {% for err in koordinasi_form.ringkasan_kebutuhan.errors %}<div class="form-error">{{ err }}</div>{% endfor %}
+          <label for="ringkasan_kebutuhan" class="form-label">Ringkasan Hasil Koordinasi</label>
+          <textarea id="ringkasan_kebutuhan" name="ringkasan_kebutuhan" class="form-control" placeholder="Rincian kebutuhan, add-on yang dipakai, dan jadwal selesai..." required>{{ order.ringkasan_kebutuhan }}</textarea>
         </div>
         <div class="grid-2">
           <div class="form-group">
-            {{ koordinasi_form.link_meeting.label(class="form-label") }}
-            {{ koordinasi_form.link_meeting(class="form-control", placeholder="https://meet.google.com/...") }}
+            <label for="link_meeting" class="form-label">Link Meeting (Opsional)</label>
+            <input id="link_meeting" type="url" name="link_meeting" class="form-control" value="{{ order.link_meeting }}" placeholder="https://meet.google.com/...">
           </div>
           <div class="form-group">
-            {{ koordinasi_form.total_biaya.label(class="form-label") }}
-            {{ koordinasi_form.total_biaya(class="form-control") }}
-            {% for err in koordinasi_form.total_biaya.errors %}<div class="form-error">{{ err }}</div>{% endfor %}
+            <label for="total_biaya" class="form-label">Total Biaya Akhir (Rp)</label>
+            <input id="total_biaya" type="number" name="total_biaya" class="form-control" value="{{ order.total_biaya }}" min="1000" required>
           </div>
         </div>
         <button type="submit" class="btn btn-primary">Simpan Hasil Koordinasi</button>
@@ -65,14 +63,14 @@
       <div class="card">
         <h2 style="margin-top: 0; font-size: 1.15rem;">Kirim Update Progres</h2>
         <form action="{{ url_for('worker.order_progres', kode=order.kode) }}" method="POST" enctype="multipart/form-data">
-          {{ progres_form.hidden_tag() }}
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <div class="form-group">
-            {{ progres_form.catatan.label(class="form-label") }}
-            {{ progres_form.catatan(class="form-control", placeholder="Tuliskan progres pekerjaan saat ini...") }}
+            <label for="catatan" class="form-label">Catatan Progres</label>
+            <textarea id="catatan" name="catatan" class="form-control" placeholder="Tuliskan progres pekerjaan saat ini..." required></textarea>
           </div>
           <div class="form-group">
-            {{ progres_form.foto.label(class="form-label") }}
-            {{ progres_form.foto(class="form-control") }}
+            <label for="foto" class="form-label">Foto Progres (Opsional)</label>
+            <input id="foto" type="file" name="foto" class="form-control" accept=".png,.jpg,.jpeg,.webp">
           </div>
           <button type="submit" class="btn btn-primary">Kirim Progres</button>
         </form>
@@ -95,4 +93,3 @@
   {% endif %}
 </div>
 {% endblock %}
-

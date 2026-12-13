@@ -1,6 +1,5 @@
 from flask import Blueprint, render_template, redirect, url_for, flash, request
-from app.extensions import db
-from app.decorators import role_required
+from app.helpers import db, role_required
 from app.models import ProfilWorker, Paket, Order, Pembayaran
 
 admin_bp = Blueprint("admin", __name__, url_prefix="/admin")
@@ -80,10 +79,8 @@ def order_list():
 def setujui_tarif(kode):
     order = Order.query.filter_by(kode=kode.upper()).first_or_404()
     order.tarif_disetujui_admin = True
-    if order.tarif_disetujui_pembeli and order.status == "koordinasi":
-        order.status = "menunggu_dp"
     db.session.commit()
-    flash(f"Tarif pesanan {order.kode} disetujui admin.", "success")
+    flash(f"Tarif pesanan {order.kode} dicatat disetujui admin.", "success")
     return redirect(url_for("admin.order_list"))
 
 
@@ -113,4 +110,3 @@ def verifikasi_pembayaran(bayar_id):
         flash(f"Pembayaran {order.kode} ditolak.", "warning")
     db.session.commit()
     return redirect(url_for("admin.pembayaran_list"))
-

@@ -7,46 +7,34 @@
       <h1 style="margin-top: 0;">Buat Akun OFA</h1>
       <p class="muted">Pilih peran sebagai pembeli jasa atau penyedia jasa (worker).</p>
 
-      <form method="POST" novalidate>
-        {{ form.hidden_tag() }}
+      <form method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <div class="form-group">
-          {{ form.nama.label(class="form-label") }}
-          {{ form.nama(class="form-control", placeholder="Nama lengkap Anda") }}
-          {% for err in form.nama.errors %}
-            <div class="form-error">{{ err }}</div>
-          {% endfor %}
+          <label for="nama" class="form-label">Nama Lengkap</label>
+          <input id="nama" type="text" name="nama" class="form-control" placeholder="Nama lengkap Anda" required>
         </div>
         <div class="form-group">
-          {{ form.username.label(class="form-label") }}
-          {{ form.username(class="form-control", placeholder="Contoh: ahmad_desain") }}
-          {% for err in form.username.errors %}
-            <div class="form-error">{{ err }}</div>
-          {% endfor %}
+          <label for="username" class="form-label">Username</label>
+          <input id="username" type="text" name="username" class="form-control" placeholder="Contoh: ahmad_desain" minlength="3" required>
         </div>
         <div class="form-group">
-          {{ form.email.label(class="form-label") }}
-          {{ form.email(class="form-control", placeholder="email@contoh.id") }}
-          {% for err in form.email.errors %}
-            <div class="form-error">{{ err }}</div>
-          {% endfor %}
+          <label for="email" class="form-label">Email</label>
+          <input id="email" type="email" name="email" class="form-control" placeholder="email@contoh.id" required>
         </div>
         <div class="form-group">
-          {{ form.role.label(class="form-label") }}
-          {{ form.role(class="form-select") }}
+          <label for="role" class="form-label">Daftar Sebagai</label>
+          <select id="role" name="role" class="form-select">
+            <option value="pembeli">Pembeli Jasa</option>
+            <option value="worker">Worker (Penyedia Jasa)</option>
+          </select>
         </div>
         <div class="form-group">
-          {{ form.password.label(class="form-label") }}
-          {{ form.password(class="form-control", placeholder="Minimal 6 karakter") }}
-          {% for err in form.password.errors %}
-            <div class="form-error">{{ err }}</div>
-          {% endfor %}
+          <label for="password" class="form-label">Kata Sandi</label>
+          <input id="password" type="password" name="password" class="form-control" placeholder="Minimal 6 karakter" minlength="6" required>
         </div>
         <div class="form-group">
-          {{ form.konfirmasi.label(class="form-label") }}
-          {{ form.konfirmasi(class="form-control", placeholder="Ketik ulang kata sandi") }}
-          {% for err in form.konfirmasi.errors %}
-            <div class="form-error">{{ err }}</div>
-          {% endfor %}
+          <label for="konfirmasi" class="form-label">Ulangi Kata Sandi</label>
+          <input id="konfirmasi" type="password" name="konfirmasi" class="form-control" placeholder="Ketik ulang kata sandi" minlength="6" required>
         </div>
         <button type="submit" class="btn btn-primary">Daftar Sekarang</button>
       </form>
@@ -54,4 +42,3 @@
   </div>
 </section>
 {% endblock %}
-

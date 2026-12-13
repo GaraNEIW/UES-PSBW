@@ -3,35 +3,37 @@
 {% block dash_content %}
 <div class="stack-md" style="max-width: 640px;">
   <h1 style="margin: 0;">Ubah Paket: {{ paket.judul }}</h1>
-  <form method="POST" class="card" novalidate>
-    {{ form.hidden_tag() }}
+  <form method="POST" class="card">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <div class="form-group">
-      {{ form.kategori_id.label(class="form-label") }}
-      {{ form.kategori_id(class="form-select") }}
+      <label for="kategori_id" class="form-label">Kategori</label>
+      <select id="kategori_id" name="kategori_id" class="form-select">
+        {% for kat in kategori_list %}
+          <option value="{{ kat.id }}" {% if kat.id == paket.kategori_id %}selected{% endif %}>{{ kat.nama }}</option>
+        {% endfor %}
+      </select>
     </div>
     <div class="form-group">
-      {{ form.judul.label(class="form-label") }}
-      {{ form.judul(class="form-control") }}
-      {% for err in form.judul.errors %}<div class="form-error">{{ err }}</div>{% endfor %}
+      <label for="judul" class="form-label">Judul Paket</label>
+      <input id="judul" type="text" name="judul" class="form-control" value="{{ paket.judul }}" required>
     </div>
     <div class="form-group">
-      {{ form.deskripsi.label(class="form-label") }}
-      {{ form.deskripsi(class="form-control") }}
-      {% for err in form.deskripsi.errors %}<div class="form-error">{{ err }}</div>{% endfor %}
+      <label for="deskripsi" class="form-label">Deskripsi Paket</label>
+      <textarea id="deskripsi" name="deskripsi" class="form-control" required>{{ paket.deskripsi }}</textarea>
     </div>
     <div class="grid-2">
       <div class="form-group">
-        {{ form.tarif_per_jam.label(class="form-label") }}
-        {{ form.tarif_per_jam(class="form-control") }}
+        <label for="tarif_per_jam" class="form-label">Tarif per Jam (Rp)</label>
+        <input id="tarif_per_jam" type="number" name="tarif_per_jam" class="form-control" value="{{ paket.tarif_per_jam }}" min="0" required>
       </div>
       <div class="form-group">
-        {{ form.tarif_per_hari.label(class="form-label") }}
-        {{ form.tarif_per_hari(class="form-control") }}
+        <label for="tarif_per_hari" class="form-label">Tarif per Hari (Rp)</label>
+        <input id="tarif_per_hari" type="number" name="tarif_per_hari" class="form-control" value="{{ paket.tarif_per_hari }}" min="0" required>
       </div>
     </div>
     <div class="form-group">
       <label style="display: flex; align-items: center; gap: 8px; min-height: 44px;">
-        {{ form.aktif() }}
+        <input type="checkbox" name="aktif" {% if paket.aktif %}checked{% endif %}>
         <span>Paket aktif</span>
       </label>
     </div>
@@ -42,4 +44,3 @@
   </form>
 </div>
 {% endblock %}
-

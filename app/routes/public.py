@@ -1,9 +1,7 @@
 from flask import Blueprint, render_template, redirect, url_for, flash, request, session, abort
 from flask_login import current_user
-from app.extensions import db
+from app.helpers import db, generate_order_code, save_upload
 from app.models import Kategori, ProfilWorker, Paket, Order, Pembayaran, User
-from app.forms import OrderForm, PembayaranForm, KontakForm
-from app.utils import generate_order_code, save_upload
 
 public_bp = Blueprint("public", __name__)
 
@@ -58,10 +56,9 @@ def cari():
     else:
         query = query.order_by(Paket.id.desc())
 
-    paket_list = query.all()
     return render_template(
         "public/cari.html",
-        paket_list=paket_list,
+        paket_list=query.all(),
         kategori_list=kategori_list,
         q=q,
         kategori_id=kategori_id,
@@ -95,13 +92,17 @@ def paket_detail(paket_id):
 @public_bp.route("/order/<int:paket_id>", methods=["GET", "POST"])
 def buat_order(paket_id):
     paket = Paket.query.filter_by(id=paket_id, aktif=True, disetujui=True).first_or_404()
-    form = OrderForm()
 
-    if request.method == "GET" and current_user.is_authenticated:
-        form.nama_pemesan.data = current_user.nama
-        form.kontak_pemesan.data = current_user.email
+    if request.method == "POST":
+        nama = (request.form.get("nama_pemesan") or "").strip()
+        kontak = (request.form.get("kontak_pemesan") or "").strip()
+        tanggal = (request.form.get("tanggal_perkiraan") or "").strip()
+        deskripsi = (request.form.get("deskripsi_pekerjaan") or "").strip()
 
-    if form.validate_on_submit():
+        if len(nama) < 2 or len(kontak) < 5 or not tanggal or len(deskripsi) < 5:
+            flash("Lengkapi nama, kontak aktif, tanggal perkiraan, dan deskripsi pekerjaan.", "danger")
+            return render_template("public/order_form.html", paket=paket)
+
         kode = generate_order_code()
         while Order.query.filter_by(kode=kode).first() is not None:
             kode = generate_order_code()
@@ -109,13 +110,13 @@ def buat_order(paket_id):
         order = Order(
             kode=kode,
             pembeli_id=current_user.id if current_user.is_authenticated else None,
-            nama_tamu="" if current_user.is_authenticated else form.nama_pemesan.data.strip(),
-            kontak_tamu="" if current_user.is_authenticated else form.kontak_pemesan.data.strip(),
+            nama_tamu="" if current_user.is_authenticated else nama,
+            kontak_tamu="" if current_user.is_authenticated else kontak,
             worker_id=paket.worker_id,
             paket_id=paket.id,
-            deskripsi_pekerjaan=form.deskripsi_pekerjaan.data.strip(),
-            tanggal_perkiraan=form.tanggal_perkiraan.data.strip(),
-            kontak_pembeli=form.kontak_pemesan.data.strip(),
+            deskripsi_pekerjaan=deskripsi,
+            tanggal_perkiraan=tanggal,
+            kontak_pembeli=kontak,
             status="pending",
             total_biaya=paket.tarif_per_hari or paket.tarif_per_jam,
         )
@@ -131,7 +132,7 @@ def buat_order(paket_id):
         flash(f"Pesanan {kode} berhasil dibuat. Menunggu konfirmasi worker.", "success")
         return redirect(url_for("public.pesanan_detail", kode=kode))
 
-    return render_template("public/order_form.html", paket=paket, form=form)
+    return render_template("public/order_form.html", paket=paket)
 
 
 @public_bp.route("/pesanan")
@@ -161,15 +162,11 @@ def pesanan_detail(kode):
     order = Order.query.filter_by(kode=kode.upper()).first_or_404()
     pembayaran_list = order.pembayaran_list.order_by(Pembayaran.dibuat.desc()).all()
     dp_terverifikasi = any(p.jenis == "dp" and p.status_verifikasi == "terverifikasi" for p in pembayaran_list)
-    pelunasan_terverifikasi = any(
-        p.jenis == "pelunasan" and p.status_verifikasi == "terverifikasi" for p in pembayaran_list
-    )
     return render_template(
         "public/pesanan_detail.html",
         order=order,
         pembayaran_list=pembayaran_list,
         dp_terverifikasi=dp_terverifikasi,
-        pelunasan_terverifikasi=pelunasan_terverifikasi,
     )
 
 
@@ -181,10 +178,9 @@ def setujui_biaya(kode):
         return redirect(url_for("public.pesanan_detail", kode=order.kode))
 
     order.tarif_disetujui_pembeli = True
-    if order.tarif_disetujui_admin:
-        order.status = "menunggu_dp"
+    order.status = "menunggu_dp"
     db.session.commit()
-    flash("Total biaya telah Anda setujui.", "success")
+    flash("Total biaya disetujui. Silakan lanjutkan pembayaran DP 50%.", "success")
     return redirect(url_for("public.pesanan_detail", kode=order.kode))
 
 
@@ -199,36 +195,42 @@ def bayar(kode):
     jenis = "pelunasan" if dp_sudah else "dp"
     jumlah = order.nominal_pelunasan if jenis == "pelunasan" else order.nominal_dp
 
-    form = PembayaranForm()
-    if form.validate_on_submit():
-        bukti_path = save_upload(form.bukti.data, "bukti")
+    if request.method == "POST":
+        metode = request.form.get("metode") or "qris"
+        bukti_file = request.files.get("bukti")
+        bukti_path = save_upload(bukti_file, "bukti")
         if not bukti_path:
-            flash("Gagal mengunggah bukti pembayaran. Pastikan format file sesuai.", "danger")
-            return render_template("public/bayar.html", order=order, form=form, jenis=jenis, jumlah=jumlah)
+            flash("Unggah file bukti pembayaran berformat gambar atau PDF.", "danger")
+            return render_template("public/bayar.html", order=order, jenis=jenis, jumlah=jumlah)
 
-        bayar_obj = Pembayaran(
-            order_id=order.id,
-            jenis=jenis,
-            metode=form.metode.data,
-            jumlah=jumlah,
-            bukti=bukti_path,
-            status_verifikasi="menunggu",
+        db.session.add(
+            Pembayaran(
+                order_id=order.id,
+                jenis=jenis,
+                metode=metode,
+                jumlah=jumlah,
+                bukti=bukti_path,
+                status_verifikasi="menunggu",
+            )
         )
-        db.session.add(bayar_obj)
         if jenis == "pelunasan":
             order.status = "menunggu_pelunasan"
         db.session.commit()
         flash("Bukti pembayaran terkirim. Menunggu verifikasi admin.", "success")
         return redirect(url_for("public.pesanan_detail", kode=order.kode))
 
-    return render_template("public/bayar.html", order=order, form=form, jenis=jenis, jumlah=jumlah)
+    return render_template("public/bayar.html", order=order, jenis=jenis, jumlah=jumlah)
 
 
 @public_bp.route("/kontak", methods=["GET", "POST"])
 def kontak():
-    form = KontakForm()
-    if form.validate_on_submit():
-        flash("Pesan Anda telah kami terima. Tim OFA akan menghubungi melalui email.", "success")
+    if request.method == "POST":
+        nama = (request.form.get("nama") or "").strip()
+        email = (request.form.get("email") or "").strip()
+        pesan = (request.form.get("pesan") or "").strip()
+        if len(nama) < 2 or "@" not in email or len(pesan) < 5:
+            flash("Lengkapi nama, email valid, dan isi pesan.", "danger")
+            return render_template("public/kontak.html")
+        flash("Pesan Anda telah kami terima.", "success")
         return redirect(url_for("public.kontak"))
-    return render_template("public/kontak.html", form=form)
-
+    return render_template("public/kontak.html")

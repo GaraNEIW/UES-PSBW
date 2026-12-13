@@ -12,35 +12,23 @@
         {% endif %}
       </p>
 
-      <form method="POST" novalidate>
-        {{ form.hidden_tag() }}
+      <form method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <div class="form-group">
-          {{ form.nama_pemesan.label(class="form-label") }}
-          {{ form.nama_pemesan(class="form-control", placeholder="Nama Anda") }}
-          {% for err in form.nama_pemesan.errors %}
-            <div class="form-error">{{ err }}</div>
-          {% endfor %}
+          <label for="nama_pemesan" class="form-label">Nama Pemesan</label>
+          <input id="nama_pemesan" type="text" name="nama_pemesan" class="form-control" value="{{ current_user.nama if current_user.is_authenticated else '' }}" placeholder="Nama Anda" required>
         </div>
         <div class="form-group">
-          {{ form.kontak_pemesan.label(class="form-label") }}
-          {{ form.kontak_pemesan(class="form-control", placeholder="Contoh: 081234567890 atau email@contoh.id") }}
-          {% for err in form.kontak_pemesan.errors %}
-            <div class="form-error">{{ err }}</div>
-          {% endfor %}
+          <label for="kontak_pemesan" class="form-label">Nomor WA / Email Aktif</label>
+          <input id="kontak_pemesan" type="text" name="kontak_pemesan" class="form-control" value="{{ current_user.email if current_user.is_authenticated else '' }}" placeholder="Contoh: 081234567890 atau email@contoh.id" required>
         </div>
         <div class="form-group">
-          {{ form.tanggal_perkiraan.label(class="form-label") }}
-          {{ form.tanggal_perkiraan(class="form-control", placeholder="Contoh: 20 Desember 2026") }}
-          {% for err in form.tanggal_perkiraan.errors %}
-            <div class="form-error">{{ err }}</div>
-          {% endfor %}
+          <label for="tanggal_perkiraan" class="form-label">Tanggal Perkiraan</label>
+          <input id="tanggal_perkiraan" type="text" name="tanggal_perkiraan" class="form-control" placeholder="Contoh: 20 Desember 2026" required>
         </div>
         <div class="form-group">
-          {{ form.deskripsi_pekerjaan.label(class="form-label") }}
-          {{ form.deskripsi_pekerjaan(class="form-control", placeholder="Jelaskan gambaran besar kebutuhan dan hasil yang diharapkan...") }}
-          {% for err in form.deskripsi_pekerjaan.errors %}
-            <div class="form-error">{{ err }}</div>
-          {% endfor %}
+          <label for="deskripsi_pekerjaan" class="form-label">Gambaran Besar Pekerjaan</label>
+          <textarea id="deskripsi_pekerjaan" name="deskripsi_pekerjaan" class="form-control" placeholder="Jelaskan gambaran besar kebutuhan dan hasil yang diharapkan..." required></textarea>
         </div>
 
         <div class="row-wrap">
@@ -52,4 +40,3 @@
   </div>
 </section>
 {% endblock %}
-
