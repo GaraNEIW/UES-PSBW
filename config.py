@@ -18,7 +18,7 @@ class Config:
     SQLALCHEMY_DATABASE_URI = database_url
     SQLALCHEMY_TRACK_MODIFICATIONS = False
 
-    UPLOAD_FOLDER = os.path.join(BASE_DIR, "app", "static", "uploads")
-    MAX_CONTENT_LENGTH = 5 * 1024 * 1024
-    ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg", "webp", "pdf"}
-
+    UPLOAD_FOLDER = os.environ.get(
+        "UPLOAD_FOLDER",
+        "/tmp/uploads" if os.environ.get("VERCEL") else os.path.join(BASE_DIR, "app", "static", "uploads")
+    )
