@@ -1,16 +1,20 @@
 import os
 from flask import Flask, render_template
 from config import Config
-from app.helpers import db, migrate, login_manager, csrf, jwt, format_rupiah
+from app.extensions import db, migrate, login_manager, csrf, jwt
 from app.models import User
+from app.utils import format_rupiah
 
 
 def create_app(config_class=Config):
     app = Flask(__name__)
     app.config.from_object(config_class)
 
-    os.makedirs(app.instance_path, exist_ok=True)
-    os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
+    for folder in (app.instance_path, app.config["UPLOAD_FOLDER"]):
+        try:
+            os.makedirs(folder, exist_ok=True)
+        except OSError:
+            pass
 
     db.init_app(app)
     migrate.init_app(app, db)
@@ -38,11 +42,11 @@ def create_app(config_class=Config):
 
     @app.errorhandler(404)
     def not_found(e):
-        return render_template("errors/error.html", code=404, title="Halaman Tidak Ditemukan", message="Alamat yang Anda buka tidak tersedia."), 404
+        return render_template("errors/404.html"), 404
 
     @app.errorhandler(403)
     def forbidden(e):
-        return render_template("errors/error.html", code=403, title="Akses Dibatasi", message="Peran akun Anda tidak memiliki izin untuk membuka halaman ini."), 403
+        return render_template("errors/403.html"), 403
 
     with app.app_context():
         db.create_all()
